@@ -473,12 +473,14 @@ export async function getOrderTrend(
 }
 
 /**
- * Katalog yang bisa dipilih di form pesanan: produk terbit beserta varian
- * terbit. Produk tanpa varian muncul sebagai satu entri harga manual.
+ * Katalog yang bisa dipilih di form pesanan admin + picker API mobile:
+ * SEMUA produk (termasuk yang tidak dipublikasikan ke web — published=false
+ * tetap bisa dipesan internal), varian terbit saja. Web publik tidak lewat
+ * sini — /order memakai getPublishedProducts + filter orderable sendiri.
+ * Produk tanpa varian muncul sebagai satu entri harga manual.
  */
 export async function getOrderableProducts(): Promise<OrderableProduct[]> {
   const products = await getPrisma().product.findMany({
-    where: { published: true },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
     include: {
       variants: {
