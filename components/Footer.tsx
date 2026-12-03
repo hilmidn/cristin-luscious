@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Phone, Mail, MapPin, Clock, Send, Award } from "lucide-react";
+import { Phone, MapPin, Clock, Send, Award } from "lucide-react";
 import Image from "next/image";
 
 export default function Footer() {
@@ -76,7 +76,7 @@ export default function Footer() {
                 <div className="flex items-center space-x-3 text-brand-text">
                   <MapPin size={18} className="text-brand-dark shrink-0" />
                   <span className="font-sans text-xs tracking-wider uppercase font-semibold text-brand-text">
-                    Boutique Atelier
+                    Alamat
                   </span>
                 </div>
                 <p className="font-sans text-xs md:text-sm text-brand-text font-light leading-relaxed">
@@ -89,7 +89,7 @@ export default function Footer() {
                 <div className="flex items-center space-x-3 text-brand-text">
                   <Clock size={18} className="text-brand-dark shrink-0" />
                   <span className="font-sans text-xs tracking-wider uppercase font-semibold text-brand-text">
-                    Atelier Hours
+                    Jam Buka
                   </span>
                 </div>
                 <p className="font-sans text-xs md:text-sm text-brand-text font-light leading-relaxed">
@@ -103,23 +103,11 @@ export default function Footer() {
                 <div className="flex items-center space-x-3 text-brand-text">
                   <Phone size={18} className="text-brand-dark shrink-0" />
                   <span className="font-sans text-xs tracking-wider uppercase font-semibold text-brand-text">
-                    Inquiries & Orders
+                    WhatsApp
                   </span>
                 </div>
                 <p className="font-sans text-xs md:text-sm text-brand-text font-light leading-relaxed">
-                  WhatsApp: +62 896-8826-4931
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                <div className="flex items-center space-x-3 text-brand-text">
-                  <Mail size={18} className="text-brand-dark shrink-0" />
-                  <span className="font-sans text-xs tracking-wider uppercase font-semibold text-brand-text">
-                    Bespoke Inquiries
-                  </span>
-                </div>
-                <p className="font-sans text-xs md:text-sm text-brand-text font-light leading-relaxed">
-                  cristinluscious@gmail.com
+                  +62 896-8826-4931
                 </p>
               </div>
             </div>
