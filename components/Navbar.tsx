@@ -43,10 +43,8 @@ export default function Navbar() {
 
   const navLinks = [
     { name: "Home", id: "home" },
-    { name: "Our Story", id: "about" },
-    { name: "Signature", id: "signature" },
-    { name: "Creations", id: "products" },
-    { name: "Contact", id: "contact" },
+    { name: "Menu", id: "products" },
+    { name: "Kontak", id: "contact" },
   ].map(({ name, id }) => ({ name, href: sectionHref(id) }));
 
   return (
