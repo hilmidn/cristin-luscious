@@ -39,21 +39,6 @@ export default function ProductGrid({ products, stock }: ProductGridProps) {
       className="bg-brand-bg py-10 text-brand-dark md:py-14"
     >
       <div className="mx-auto max-w-7xl px-4 md:px-8 lg:px-12">
-        <div className="mb-8 flex items-end justify-between gap-6">
-          <div>
-            <span className="mb-2 block font-sans text-[10px] font-semibold uppercase tracking-[0.3em] text-brand-text">
-              Katalog
-            </span>
-            <h2 className="font-playfair text-3xl font-bold uppercase tracking-tight text-brand-dark md:text-5xl">
-              Menu Kami
-            </h2>
-          </div>
-          <p className="hidden max-w-xs text-right font-sans text-xs font-light leading-relaxed text-brand-text md:block">
-            Pesan langsung dari sini — ambil hari ini kalau stok cukup, atau
-            pre-order untuk tanggal lain.
-          </p>
-        </div>
-
         {products.length === 0 ? (
           <div className="border border-dashed border-brand-border bg-brand-card px-6 py-16 text-center">
             <p className="font-playfair text-xl font-bold text-brand-dark">
