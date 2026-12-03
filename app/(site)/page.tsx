@@ -109,7 +109,11 @@ export default async function Home() {
         <main>
           {/* Banner slider promo — section HILANG total kalau tidak ada banner
               aktif (fallback: langsung grid produk, tanpa kotak kosong). */}
-          {banners.length > 0 && <BannerSlider banners={banners} />}
+          {banners.length > 0 ? (
+            <BannerSlider banners={banners} />
+          ) : (
+            <div aria-hidden className="h-24 md:h-28" />
+          )}
 
           {/* Grid kartu produk gaya marketplace */}
           <ProductGrid products={products} stock={stock} />
