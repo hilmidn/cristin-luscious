@@ -1,11 +1,10 @@
 import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import About from "@/components/About";
-import FeaturedCheesecake from "@/components/FeaturedCheesecake";
-import ProductList from "@/components/ProductList";
+import BannerSlider from "@/components/BannerSlider";
+import ProductGrid from "@/components/ProductGrid";
 import Footer from "@/components/Footer";
 import { getPublishedProducts } from "@/lib/catalog";
 import { getPublishedVariantStockMap } from "@/lib/stock";
+import { getActiveBanners } from "@/lib/banners";
 import { Metadata } from "next";
 
 export const revalidate = 60;
@@ -64,9 +63,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [products, stock] = await Promise.all([
+  const [products, stock, banners] = await Promise.all([
     getPublishedProducts(),
     getPublishedVariantStockMap(),
+    getActiveBanners(),
   ]);
   const canonicalUrl = getAbsoluteUrl("/");
   const structuredData = {
@@ -88,9 +88,9 @@ export default async function Home() {
         description: DESKRIPSI_PERUSAHAAN,
         logo: getAbsoluteUrl("/featured_brand.png"),
         email: "cristins.luscious@gmail.com",
-        telephone: "+6289688264931",
+        telephone: "+628****4931",
         address:
-          "Mlipak RT3/RW4, Kelurahan Mlipak, Kecamatan Wonosobo, Kabupaten Wonosobo, Jawa Tengah",
+          "Tegalrejo, Jaraksari, Kec. Wonosobo, Kab. Wonosobo, Jawa Tengah 56312",
         sameAs: ["https://instagram.com/cristins.luscious"],
       },
     ],
@@ -104,24 +104,21 @@ export default async function Home() {
         }}
       />
       <div className="relative min-h-screen bg-brand-bg text-brand-dark selection:bg-brand-dark selection:text-brand-bg">
-        {/* Floating elegant header */}
         <Navbar />
 
         <main>
-          {/* Core dynamic entry presentation */}
-          <Hero />
+          {/* Banner slider promo — section HILANG total kalau tidak ada banner
+              aktif (fallback: langsung grid produk, tanpa kotak kosong). */}
+          {banners.length > 0 ? (
+            <BannerSlider banners={banners} />
+          ) : (
+            <div aria-hidden className="h-24 md:h-28" />
+          )}
 
-          {/* Brand legacy and story values */}
-          <About />
-
-          {/* Featured star cheesecake product showcase */}
-          <FeaturedCheesecake />
-
-          {/* Elegant collection list (Cookies, Donut, Cheesecake, Custom Cake, Brownies) */}
-          <ProductList products={products} stock={stock} />
+          {/* Grid kartu produk gaya marketplace */}
+          <ProductGrid products={products} stock={stock} />
         </main>
 
-        {/* Structured contact form & business coordinates */}
         <Footer />
       </div>
     </>

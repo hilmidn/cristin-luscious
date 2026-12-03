@@ -1,26 +1,24 @@
 "use client";
 
 import React, { useState } from "react";
-import { Phone, Mail, MapPin, Clock, Send, Award } from "lucide-react";
+import { Phone, MapPin, Clock, Send, Heart } from "lucide-react";
 import Image from "next/image";
 
 export default function Footer() {
   const [formData, setFormData] = useState({
     name: "",
-    email: "",
     message: "",
   });
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.name && formData.email && formData.message) {
-      setIsSubmitted(true);
-      setTimeout(() => {
-        setIsSubmitted(false);
-        setFormData({ name: "", email: "", message: "" });
-      }, 5000);
-    }
+
+    const text = `Halo Cristins Luscious! Saya ${formData.name}.\n\n${formData.message}`;
+    window.open(
+      `https://wa.me/6289688264931?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener",
+    );
   };
 
   const handleChange = (
@@ -76,12 +74,11 @@ export default function Footer() {
                 <div className="flex items-center space-x-3 text-brand-text">
                   <MapPin size={18} className="text-brand-dark shrink-0" />
                   <span className="font-sans text-xs tracking-wider uppercase font-semibold text-brand-text">
-                    Boutique Atelier
+                    Alamat
                   </span>
                 </div>
                 <p className="font-sans text-xs md:text-sm text-brand-text font-light leading-relaxed">
-                  Mlipak RT3/RW4, Kelurahan Mlipak, Kecamatan Wonosobo,
-                  Kabupaten Wonosobo, Jawa Tengah
+                  Tegalrejo, Jaraksari, Kec. Wonosobo, Kab. Wonosobo, Jawa Tengah 56312
                 </p>
               </div>
 
@@ -89,7 +86,7 @@ export default function Footer() {
                 <div className="flex items-center space-x-3 text-brand-text">
                   <Clock size={18} className="text-brand-dark shrink-0" />
                   <span className="font-sans text-xs tracking-wider uppercase font-semibold text-brand-text">
-                    Atelier Hours
+                    Jam Buka
                   </span>
                 </div>
                 <p className="font-sans text-xs md:text-sm text-brand-text font-light leading-relaxed">
@@ -103,23 +100,11 @@ export default function Footer() {
                 <div className="flex items-center space-x-3 text-brand-text">
                   <Phone size={18} className="text-brand-dark shrink-0" />
                   <span className="font-sans text-xs tracking-wider uppercase font-semibold text-brand-text">
-                    Inquiries & Orders
+                    WhatsApp
                   </span>
                 </div>
                 <p className="font-sans text-xs md:text-sm text-brand-text font-light leading-relaxed">
-                  WhatsApp: +62 896-8826-4931
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                <div className="flex items-center space-x-3 text-brand-text">
-                  <Mail size={18} className="text-brand-dark shrink-0" />
-                  <span className="font-sans text-xs tracking-wider uppercase font-semibold text-brand-text">
-                    Bespoke Inquiries
-                  </span>
-                </div>
-                <p className="font-sans text-xs md:text-sm text-brand-text font-light leading-relaxed">
-                  cristinluscious@gmail.com
+                  +62 896-8826-4931
                 </p>
               </div>
             </div>
@@ -147,9 +132,9 @@ export default function Footer() {
                 </svg>
               </a>
               <div className="flex items-center space-x-3 ml-auto text-brand-text border-l border-brand-border/40 pl-6 sm:flex">
-                <Award size={18} className="text-brand-text" />
+                <Heart size={18} className="text-brand-text" />
                 <span className="font-sans text-[10px] tracking-widest uppercase font-semibold">
-                  Handcrafted with Pride
+                  Scrumptious baked goods in a small town
                 </span>
               </div>
             </div>
@@ -161,25 +146,13 @@ export default function Footer() {
             data-aos="fade-left"
           >
             <span className="text-[10px] font-semibold tracking-[0.3em] uppercase text-brand-text block mb-2 font-sans">
-              Connect With Us
+              Hubungi Kami
             </span>
             <h3 className="font-playfair text-xl md:text-2xl text-brand-dark font-medium mb-6">
-              Inquire or Reserve an Order
+              Pesan via WhatsApp
             </h3>
 
-            {isSubmitted ? (
-              <div className="p-6 bg-brand-dark text-brand-bg border border-brand-dark space-y-3">
-                <p className="font-playfair text-lg font-bold">
-                  Inquiry Sent Successfully
-                </p>
-                <p className="font-sans text-xs font-light leading-relaxed">
-                  Thank you for contacting Cristin Luscious. Our culinary
-                  concierge will reach out to you via email or phone within the
-                  next 24 hours.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
                   <label className="block text-[10px] tracking-widest uppercase text-brand-text font-semibold mb-2 font-sans">
                     Name
@@ -191,21 +164,6 @@ export default function Footer() {
                     onChange={handleChange}
                     required
                     placeholder="Enter your name"
-                    className="w-full bg-brand-bg border border-brand-border focus:border-brand-dark text-brand-dark text-xs px-4 py-3 rounded-none focus:outline-none transition-colors font-sans"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] tracking-widest uppercase text-brand-text font-semibold mb-2 font-sans">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    placeholder="Enter your email"
                     className="w-full bg-brand-bg border border-brand-border focus:border-brand-dark text-brand-dark text-xs px-4 py-3 rounded-none focus:outline-none transition-colors font-sans"
                   />
                 </div>
@@ -229,11 +187,10 @@ export default function Footer() {
                   type="submit"
                   className="w-full py-4 bg-brand-dark text-brand-bg font-semibold text-xs uppercase tracking-widest hover:bg-white hover:text-brand-dark border border-brand-dark hover:border-brand-text transition-all duration-500 flex items-center justify-center space-x-3 rounded-none cursor-pointer"
                 >
-                  <span>Submit Inquiry</span>
+                  <span>Kirim via WhatsApp</span>
                   <Send size={12} />
                 </button>
               </form>
-            )}
           </div>
         </div>
 
