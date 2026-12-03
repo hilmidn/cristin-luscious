@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Phone, MapPin, Clock, Send, Award } from "lucide-react";
+import { Phone, MapPin, Clock, Send, Heart } from "lucide-react";
 import Image from "next/image";
 
 export default function Footer() {
@@ -132,9 +132,9 @@ export default function Footer() {
                 </svg>
               </a>
               <div className="flex items-center space-x-3 ml-auto text-brand-text border-l border-brand-border/40 pl-6 sm:flex">
-                <Award size={18} className="text-brand-text" />
+                <Heart size={18} className="text-brand-text" />
                 <span className="font-sans text-[10px] tracking-widest uppercase font-semibold">
-                  Handcrafted with Pride
+                  Scrumptious baked goods in a small town
                 </span>
               </div>
             </div>
