@@ -78,8 +78,7 @@ export default function Footer() {
                   </span>
                 </div>
                 <p className="font-sans text-xs md:text-sm text-brand-text font-light leading-relaxed">
-                  Mlipak RT3/RW4, Kelurahan Mlipak, Kecamatan Wonosobo,
-                  Kabupaten Wonosobo, Jawa Tengah
+                  Tegalrejo, Jaraksari, Kec. Wonosobo, Kab. Wonosobo, Jawa Tengah 56312
                 </p>
               </div>
 

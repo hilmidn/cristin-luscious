@@ -90,7 +90,7 @@ export default async function Home() {
         email: "cristins.luscious@gmail.com",
         telephone: "+628****4931",
         address:
-          "Mlipak RT3/RW4, Kelurahan Mlipak, Kecamatan Wonosobo, Kabupaten Wonosobo, Jawa Tengah",
+          "Tegalrejo, Jaraksari, Kec. Wonosobo, Kab. Wonosobo, Jawa Tengah 56312",
         sameAs: ["https://instagram.com/cristins.luscious"],
       },
     ],
