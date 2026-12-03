@@ -1,3 +1,4 @@
+import Navbar from "@/components/Navbar";
 import BannerSlider from "@/components/BannerSlider";
 import ProductGrid from "@/components/ProductGrid";
 import Footer from "@/components/Footer";
@@ -103,6 +104,8 @@ export default async function Home() {
         }}
       />
       <div className="relative min-h-screen bg-brand-bg text-brand-dark selection:bg-brand-dark selection:text-brand-bg">
+        <Navbar />
+
         <main>
           {/* Banner slider promo — section HILANG total kalau tidak ada banner
               aktif (fallback: langsung grid produk, tanpa kotak kosong). */}
