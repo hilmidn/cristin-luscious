@@ -1,6 +1,7 @@
 import PageFlow from "@/components/OrderFlow";
 import { getPublishedProducts } from "@/lib/catalog";
 import { getPublishedVariantStockMap } from "@/lib/stock";
+import { getUpcomingClosures } from "@/lib/closures";
 import { jakartaDateKey } from "@/lib/order-types";
 
 export const dynamic = "force-dynamic";
@@ -12,9 +13,10 @@ export const metadata = {
 };
 
 export default async function OrderPage() {
-  const [products, stockMap] = await Promise.all([
+  const [products, stockMap, closures] = await Promise.all([
     getPublishedProducts(),
     getPublishedVariantStockMap(),
+    getUpcomingClosures(),
   ]);
 
   return (
@@ -24,6 +26,7 @@ export default async function OrderPage() {
       products={products.filter((p) => p.orderable && p.hasVariants)}
       stock={stockMap}
       today={jakartaDateKey(new Date())}
+      closures={closures}
     />
   );
 }

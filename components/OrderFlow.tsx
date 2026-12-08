@@ -21,7 +21,13 @@ import {
   setCartQty,
   subscribeCart,
 } from "@/lib/cart-store";
-import { canFulfillFromStock, minimumPreOrderDate } from "@/lib/order-types";
+import {
+  canFulfillFromStock,
+  isClosedDate,
+  minimumPreOrderDate,
+  nextOpenPreOrderDate,
+  type ClosureRange,
+} from "@/lib/order-types";
 import {
   productImageSrc,
   type CatalogProduct,
@@ -49,6 +55,8 @@ type OrderFlowProps = {
   stock: Record<string, number>;
   /** Hari ini menurut WIB, format YYYY-MM-DD. */
   today: string;
+  /** Rentang tanggal toko tutup (libur) yang masih relevan. */
+  closures: ClosureRange[];
 };
 
 const MAX_WEB_QTY = 99;
@@ -71,6 +79,19 @@ function formatRupiah(value: number) {
   return `Rp ${value.toLocaleString("id-ID")}`;
 }
 
+/** Label rentang tutup untuk banner: satu hari = satu tanggal. */
+function formatClosureRange(startKey: string, endKey: string) {
+  const fmt = (key: string) =>
+    new Date(`${key}T00:00:00+07:00`).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Asia/Jakarta",
+    });
+
+  return startKey === endKey ? fmt(startKey) : `${fmt(startKey)} – ${fmt(endKey)}`;
+}
+
 type CartRow = {
   variant: CatalogVariant;
   product: CatalogProduct;
@@ -81,17 +102,23 @@ export default function OrderFlow({
   products,
   stock: initialStock,
   today,
+  closures,
 }: OrderFlowProps) {
   // Stok live: poll 20s + refetch saat tab kembali aktif.
   const stock = useLiveStock(initialStock);
   const [isPending, startTransition] = useTransition();
-  const minimumPreorderDate = minimumPreOrderDate(
+  // Tanggal buka pertama >= H+3 — melewati rentang toko tutup.
+  const minimumPreorderDate = nextOpenPreOrderDate(
+    closures,
     new Date(`${today}T00:00:00+07:00`),
   );
   const [fulfillmentChoice, setFulfillmentChoice] = useState<
     "STOCK" | "PRE_ORDER"
   >("STOCK");
   const [preorderDate, setPreorderDate] = useState(minimumPreorderDate);
+  const [closureDateError, setClosureDateError] = useState<string | null>(
+    null,
+  );
 
   // Keranjang = external store (localStorage) — React resinkron otomatis,
   // server snapshot kosong supaya hydration aman.
@@ -179,6 +206,9 @@ export default function OrderFlow({
     fulfillmentChoice === "STOCK" && !canUseStockToday && rows.length > 0;
   const isPickupToday = effectiveFulfillmentChoice === "STOCK";
   const scheduledAt = isPickupToday ? today : preorderDate;
+  // Defense in depth di klien — server (saveOrderCore) tetap hard-fail.
+  const closureBlockActive =
+    !isPickupToday && isClosedDate(scheduledAt, closures);
 
   const total = rows.reduce(
     (acc, row) => acc + (row.variant.priceAmount ?? 0) * row.quantity,
@@ -269,6 +299,13 @@ export default function OrderFlow({
       setPreorderDate(minimumPreorderDate);
       setError(
         `Tanggal pre-order paling cepat ${formatTanggal(minimumPreorderDate)} (H+3 WIB).`,
+      );
+      return;
+    }
+
+    if (effectiveFulfillmentChoice === "PRE_ORDER" && closureBlockActive) {
+      setError(
+        "Toko tutup pada tanggal tersebut (libur). Silakan pilih tanggal lain.",
       );
       return;
     }
@@ -406,6 +443,29 @@ export default function OrderFlow({
             <div className="mb-8 border border-brand-border bg-brand-card p-5 md:p-6">
               <h2 className={labelClass}>Cara Pemesanan</h2>
 
+              {closures.length > 0 && (
+                <div className="mb-3 border border-brand-dark bg-brand-bg p-4">
+                  <p className="font-sans text-[9px] font-bold uppercase tracking-[0.24em] text-brand-dark">
+                    Toko Tutup
+                  </p>
+                  <div className="mt-2 space-y-1">
+                    {closures.map((closure) => (
+                      <p
+                        key={`${closure.startDate}-${closure.endDate}`}
+                        className="font-sans text-[11px] leading-relaxed text-brand-text"
+                      >
+                        {formatClosureRange(closure.startDate, closure.endDate)}
+                        {closure.reason ? ` — ${closure.reason}` : ""}
+                      </p>
+                    ))}
+                  </div>
+                  <p className="mt-2 font-sans text-[10px] leading-relaxed text-brand-text">
+                    Pre-order untuk tanggal tersebut tidak tersedia. Ambil hari
+                    ini tetap bisa selama stok cukup.
+                  </p>
+                </div>
+              )}
+
               {stockWarningActive && (
                 <div
                   ref={stockWarningRef}
@@ -483,14 +543,41 @@ export default function OrderFlow({
                     type="date"
                     min={minimumPreorderDate}
                     value={preorderDate}
-                    onChange={(event) =>
-                      setPreorderDate(event.target.value || minimumPreorderDate)
-                    }
+                    onChange={(event) => {
+                      const value = event.target.value;
+
+                      if (!value) {
+                        setPreorderDate(minimumPreorderDate);
+                        setClosureDateError(null);
+                        return;
+                      }
+
+                      if (isClosedDate(value, closures)) {
+                        setClosureDateError(
+                          `Tanggal ${formatTanggal(value)} toko tutup. Pilih tanggal lain.`,
+                        );
+                        return;
+                      }
+
+                      setPreorderDate(value);
+                      setClosureDateError(null);
+                    }}
                     className="w-full border border-brand-border bg-brand-bg px-4 py-3 font-sans text-xs text-brand-dark outline-none focus:border-brand-dark sm:max-w-xs"
                   />
-                  <p className="mt-3 font-sans text-[11px] leading-relaxed text-brand-text">
-                    Paling cepat {formatTanggal(minimumPreorderDate)} (H+3 WIB).
-                  </p>
+                  {closureDateError ? (
+                    <p className="mt-3 font-sans text-[11px] font-semibold text-red-700">
+                      {closureDateError}
+                    </p>
+                  ) : (
+                    <p className="mt-3 font-sans text-[11px] leading-relaxed text-brand-text">
+                      Paling cepat {formatTanggal(minimumPreorderDate)}
+                      {minimumPreorderDate === minimumPreOrderDate(
+                        new Date(`${today}T00:00:00+07:00`),
+                      )
+                        ? " (H+3 WIB)"
+                        : " (dilewati dari hari libur toko)"}.
+                    </p>
+                  )}
                 </div>
               )}
             </div>
@@ -737,11 +824,18 @@ export default function OrderFlow({
                     </p>
                   )}
 
+                  {closureBlockActive && (
+                    <p className="text-center font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-red-700">
+                      Tanggal toko tutup
+                    </p>
+                  )}
+
                   <button
                     onClick={handleSubmit}
                     disabled={
                       isPending ||
                       rows.length === 0 ||
+                      closureBlockActive ||
                       (fulfillmentChoice === "STOCK" && !canUseStockToday)
                     }
                     className="flex w-full items-center justify-center gap-2.5 border border-brand-dark bg-brand-dark px-6 py-4 font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-brand-bg transition-colors hover:bg-transparent hover:text-brand-dark disabled:cursor-not-allowed disabled:border-brand-border disabled:bg-transparent disabled:text-brand-muted"
