@@ -4,9 +4,11 @@ import {
   calculateOrderTotals,
   canFulfillFromStock,
   isAllowedWebOrderDate,
+  isClosedDate,
   isMapUrl,
   isValidPhone,
   jakartaDateKey,
+  jakartaStartOfDay,
   minimumPreOrderDate,
   normalizePhone,
   ORDER_STATUSES,
@@ -421,13 +423,36 @@ export async function saveOrderCore(
       };
     });
 
-    if (
-      origin === "WEB" &&
-      !isAllowedWebOrderDate(jakartaDateKey(scheduledAt), new Date())
-    ) {
+    const scheduledDateKey = jakartaDateKey(scheduledAt);
+
+    if (origin === "WEB" && !isAllowedWebOrderDate(scheduledDateKey, new Date())) {
       throw new Error(
         `Tanggal pre-order paling cepat ${minimumPreOrderDate(new Date())}. Ambil hari ini hanya tersedia jika semua stok cukup.`,
       );
+    }
+
+    // Tanggal toko tutup (libur): web ditolak untuk pre-order. Ambil hari ini
+    // (stok) tetap bisa; origin ADMIN (form admin + API mobile) bypass.
+    if (origin === "WEB" && !isTodayWib(scheduledAt)) {
+      const closures = await prisma.orderClosure.findMany({
+        where: { endDate: { gte: jakartaStartOfDay(new Date()) } },
+        select: { startDate: true, endDate: true },
+      });
+
+      if (
+        isClosedDate(
+          scheduledDateKey,
+          closures.map((closure) => ({
+            startDate: jakartaDateKey(closure.startDate),
+            endDate: jakartaDateKey(closure.endDate),
+            reason: null,
+          })),
+        )
+      ) {
+        throw new Error(
+          "Toko tutup pada tanggal tersebut (libur). Silakan pilih tanggal lain.",
+        );
+      }
     }
 
     const existing = input.id
