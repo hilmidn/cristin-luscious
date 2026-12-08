@@ -352,3 +352,17 @@ model Banner {
 
   @@map("banners")
 }
+
+/// Rentang tanggal toko tutup (libur) — web /order menolak pre-order di
+/// tanggal tersebut. Ambil hari ini (stok) tidak diblokir; origin ADMIN bypass.
+model OrderClosure {
+  id        String   @id @default(cuid())
+  startDate DateTime @db.Date
+  endDate   DateTime @db.Date
+  reason    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([startDate])
+  @@map("order_closures")
+}
