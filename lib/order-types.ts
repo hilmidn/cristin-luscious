@@ -265,6 +265,53 @@ export function isAllowedWebOrderDate(
   return value === jakartaDateKey(now) || value >= minimumPreOrderDate(now);
 }
 
+export type ClosureRange = {
+  /** `YYYY-MM-DD` WIB, inklusif. */
+  startDate: string;
+  /** `YYYY-MM-DD` WIB, inklusif. */
+  endDate: string;
+  reason: string | null;
+};
+
+function shiftDateKey(dateKey: string, days: number): string {
+  const [year, month, day] = dateKey.split("-").map(Number);
+
+  return new Date(Date.UTC(year, month - 1, day + days))
+    .toISOString()
+    .slice(0, 10);
+}
+
+/** True bila `dateKey` (WIB) jatuh di salah satu rentang tutup — perbandingan string aman karena format `YYYY-MM-DD`. */
+export function isClosedDate(
+  dateKey: string,
+  closures: readonly ClosureRange[],
+): boolean {
+  return closures.some(
+    (closure) => dateKey >= closure.startDate && dateKey <= closure.endDate,
+  );
+}
+
+/**
+ * Tanggal buka pertama >= H+3 WIB — melewati tanggal tutup sehingga
+ * default/min pre-order tidak pernah jatuh di hari libur (guard 60 hari).
+ */
+export function nextOpenPreOrderDate(
+  closures: readonly ClosureRange[],
+  now = new Date(),
+): string {
+  let candidate = minimumPreOrderDate(now);
+
+  for (let index = 0; index < 60; index += 1) {
+    if (!isClosedDate(candidate, closures)) {
+      return candidate;
+    }
+
+    candidate = shiftDateKey(candidate, 1);
+  }
+
+  return candidate;
+}
+
 /** Semua item harus punya varian dan stok gabungan harus mencukupi. */
 export function canFulfillFromStock(
   items: { variantId: string | null; quantity: number }[],
