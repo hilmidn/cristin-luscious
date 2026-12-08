@@ -89,7 +89,9 @@ function formatClosureRange(startKey: string, endKey: string) {
       timeZone: "Asia/Jakarta",
     });
 
-  return startKey === endKey ? fmt(startKey) : `${fmt(startKey)} – ${fmt(endKey)}`;
+  return startKey === endKey
+    ? fmt(startKey)
+    : `${fmt(startKey)} – ${fmt(endKey)}`;
 }
 
 type CartRow = {
@@ -116,9 +118,7 @@ export default function OrderFlow({
     "STOCK" | "PRE_ORDER"
   >("STOCK");
   const [preorderDate, setPreorderDate] = useState(minimumPreorderDate);
-  const [closureDateError, setClosureDateError] = useState<string | null>(
-    null,
-  );
+  const [closureDateError, setClosureDateError] = useState<string | null>(null);
 
   // Keranjang = external store (localStorage) — React resinkron otomatis,
   // server snapshot kosong supaya hydration aman.
@@ -460,8 +460,7 @@ export default function OrderFlow({
                     ))}
                   </div>
                   <p className="mt-2 font-sans text-[10px] leading-relaxed text-brand-text">
-                    Pre-order untuk tanggal tersebut tidak tersedia. Ambil hari
-                    ini tetap bisa selama stok cukup.
+                    Pre-order untuk tanggal tersebut tidak tersedia.
                   </p>
                 </div>
               )}
@@ -571,11 +570,11 @@ export default function OrderFlow({
                   ) : (
                     <p className="mt-3 font-sans text-[11px] leading-relaxed text-brand-text">
                       Paling cepat {formatTanggal(minimumPreorderDate)}
-                      {minimumPreorderDate === minimumPreOrderDate(
-                        new Date(`${today}T00:00:00+07:00`),
-                      )
+                      {minimumPreorderDate ===
+                      minimumPreOrderDate(new Date(`${today}T00:00:00+07:00`))
                         ? " (H+3 WIB)"
-                        : " (dilewati dari hari libur toko)"}.
+                        : " (dilewati dari hari libur toko)"}
+                      .
                     </p>
                   )}
                 </div>
